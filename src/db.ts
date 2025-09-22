@@ -14,6 +14,6 @@ export const pool = new Pool({
   database: DB_NAME,
   user: DB_USER,
   password: DB_PASSWORD,
-  max: 10,               // connection pool size
+  max: 10, 
   idleTimeoutMillis: 30_000
 });

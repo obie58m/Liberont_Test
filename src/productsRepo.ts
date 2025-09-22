@@ -1,7 +1,7 @@
 import { pool } from "./db";
 
 export type Product = {
-  id: string;      // BIGINT comes back as string in node-postgres
+  id: string; 
   name: string;
   price: number;
   created_at: string;
@@ -47,7 +47,9 @@ export async function updateProduct(id: string, changes: { name?: string; price?
     sets.push(`price = $${idx++}`);
     vals.push(changes.price);
   }
-  if (sets.length === 0) return null;
+  if (sets.length === 0) {
+    return null;
+  }
 
   sets.push(`updated_at = NOW()`);
 
@@ -65,7 +67,7 @@ export async function deleteProduct(id: string) {
     `DELETE FROM products WHERE id = $1`,
     [id]
   );
-  return (rowCount ?? 0) > 0;  // safe fix for TS: rowCount is number | null
+  return (rowCount ?? 0) > 0;
 }
 
 export async function listProducts(opts: {
@@ -96,7 +98,6 @@ export async function listProducts(opts: {
 
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
 
-  // rows
   vals.push(pageSize);
   vals.push((page - 1) * pageSize);
   const { rows } = await pool.query<Product>(
@@ -108,10 +109,9 @@ export async function listProducts(opts: {
     vals
   );
 
-  // total
   const { rows: countRows } = await pool.query<{ count: string }>(
     `SELECT COUNT(*)::text AS count FROM products ${whereSql}`,
-    vals.slice(0, vals.length - 2) // exclude limit/offset
+    vals.slice(0, vals.length - 2)
   );
 
   return {

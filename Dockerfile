@@ -1,4 +1,3 @@
-# ---- Build stage ----
 FROM node:20-alpine AS build
 WORKDIR /app
 
@@ -9,7 +8,7 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
-# ---- Runtime stage ----
+
 FROM node:20-alpine
 WORKDIR /app
 

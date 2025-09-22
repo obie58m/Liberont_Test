@@ -1,6 +1,8 @@
 import express from "express";
 import { z } from "zod";
 import { pool } from "./db";
+import cors from "cors";
+
 import {
   createProduct,
   deleteProduct,
@@ -10,6 +12,7 @@ import {
 } from "./productsRepo";
 
 const app = express();
+app.use(cors({ origin: "*" }));
 app.use(express.json());
 
 const port = Number(process.env.APP_PORT || 8080);
@@ -26,7 +29,7 @@ app.get("/health", async (_req, res) => {
 
 // Schemas
 const createSchema = z.object({
-  id: z.string().regex(/^\d+$/).optional(), // optional explicit BIGINT as string
+  id: z.string().regex(/^\d+$/).optional(),
   name: z.string().min(1),
   price: z.number().int().nonnegative(),
 });
@@ -71,34 +74,56 @@ app.get("/api/v1/products", async (req, res) => {
   });
 });
 
-// Read single (handy, even if not strictly required)
+// Read single
 app.get("/api/v1/products/:id", async (req, res) => {
-  const id = req.params.id;
-  if (!/^\d+$/.test(id)) return res.status(400).json({ error: "Invalid id" });
+  const { id } = req.params;
+
+  if (!/^\d+$/.test(id)) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
+
   const product = await getProductById(id);
-  if (!product) return res.status(404).json({ error: "Not found" });
+  if (!product) {
+    return res.status(404).json({ error: "Not found" });
+  }
+
   res.json({ data: product });
 });
 
 // Update
 app.put("/api/v1/products/:id", async (req, res) => {
-  const id = req.params.id;
-  if (!/^\d+$/.test(id)) return res.status(400).json({ error: "Invalid id" });
+  const { id } = req.params;
+
+  if (!/^\d+$/.test(id)) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
+
   const parsed = updateSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: parsed.error.flatten() });
   }
+
   const product = await updateProduct(id, parsed.data);
-  if (!product) return res.status(404).json({ error: "Not found or nothing to update" });
+  if (!product) {
+    return res.status(404).json({ error: "Not found or nothing to update" });
+  }
+
   res.json({ data: product });
 });
 
 // Delete
 app.delete("/api/v1/products/:id", async (req, res) => {
-  const id = req.params.id;
-  if (!/^\d+$/.test(id)) return res.status(400).json({ error: "Invalid id" });
+  const { id } = req.params;
+
+  if (!/^\d+$/.test(id)) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
+
   const ok = await deleteProduct(id);
-  if (!ok) return res.status(404).json({ error: "Not found" });
+  if (!ok) {
+    return res.status(404).json({ error: "Not found" });
+  }
+
   res.status(204).send();
 });
 
