@@ -1,0 +1,4 @@
+FROM postgres:16
+
+# Copy init SQL scripts (run only on first boot with empty PGDATA)
+COPY db/init/*.sql /docker-entrypoint-initdb.d/
